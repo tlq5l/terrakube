@@ -4,6 +4,7 @@ import { ApiResponse } from "@/modules/api/types";
 import containsFilter from "@/modules/workspaces/utils/containsFilter";
 import { ProjectModel, ProjectSummaryModel } from "@/domain/types";
 import { CollectionEntry, VariableEntry } from "./effectiveVariables";
+import { isPlanOnlyTemplate } from "./templatePlanOnly";
 
 export type ProjectAccessModel = {
   id: string;
@@ -153,7 +154,7 @@ async function listProjectSummaries(
               edges {
                 node {
                   id name description workspaceCount completedCount failedCount runningCount queuedCount
-                  waitingApprovalCount neverRunCount nonCompliantCount compliantCount exemptedCount lockedCount attentionCount lastRunAt queuedJobCount queuedSince teamCount
+                  waitingApprovalCount neverRunCount nonCompliantCount hardViolationCount softViolationCount compliantCount exemptedCount lockedCount attentionCount lastRunAt queuedJobCount queuedSince teamCount
                 }
               }
               pageInfo { totalRecords }
@@ -299,6 +300,8 @@ async function getUnassignedSummary(organizationId: string): Promise<ApiResponse
     waitingApprovalCount: 0,
     neverRunCount: 0,
     nonCompliantCount: 0,
+    hardViolationCount: 0,
+    softViolationCount: 0,
     compliantCount: 0,
     exemptedCount: 0,
     queuedJobCount: 0,
@@ -361,6 +364,7 @@ async function updateProject(
     landingTab?: string | null;
     defaultTerraformVersion?: string | null;
     defaultExecutionMode?: string | null;
+    defaultTemplate?: string | null;
   }
 ): Promise<void> {
   const body = {
@@ -376,6 +380,7 @@ async function updateProject(
           ? { defaultTerraformVersion: data.defaultTerraformVersion }
           : {}),
         ...(data.defaultExecutionMode !== undefined ? { defaultExecutionMode: data.defaultExecutionMode } : {}),
+        ...(data.defaultTemplate !== undefined ? { defaultTemplate: data.defaultTemplate } : {}),
       },
     },
   };
@@ -402,6 +407,7 @@ async function getProject(organizationId: string, projectId: string): Promise<Ap
                   landingTab
                   defaultTerraformVersion
                   defaultExecutionMode
+                  defaultTemplate
                 }
               }
             }
@@ -439,6 +445,7 @@ async function getProject(organizationId: string, projectId: string): Promise<Ap
       organizationLandingTab: organization?.projectLandingTab ?? undefined,
       defaultTerraformVersion: node?.defaultTerraformVersion ?? undefined,
       defaultExecutionMode: node?.defaultExecutionMode ?? undefined,
+      defaultTemplate: node?.defaultTemplate ?? undefined,
       organizationExecutionMode: organization?.executionMode ?? undefined,
     },
   };
@@ -684,7 +691,11 @@ async function listProjectDefaultTags(organizationId: string, projectId: string)
 
 async function listOrganizationTags(organizationId: string): Promise<OrganizationTag[]> {
   const response = await axiosInstance.get(`organization/${organizationId}/tag`);
-  return (response.data?.data ?? []).map((item: any) => ({ id: item.id, name: item.attributes?.name }));
+  return (response.data?.data ?? []).map((item: any) => ({
+    id: item.id,
+    name: item.attributes?.name,
+    planOnly: isPlanOnlyTemplate(item.attributes?.tcl),
+  }));
 }
 
 async function addProjectDefaultTag(
@@ -999,6 +1010,13 @@ async function getWorkspaceVariableData(
   };
 }
 
+export type OrganizationTemplate = { id: string; name: string; planOnly: boolean };
+
+async function listOrganizationTemplates(organizationId: string): Promise<OrganizationTemplate[]> {
+  const response = await axiosInstance.get(`organization/${organizationId}/template`);
+  return (response.data?.data ?? []).map((item: any) => ({ id: item.id, name: item.attributes?.name }));
+}
+
 const methods = {
   listProjects,
   listProjectSummaries,
@@ -1006,6 +1024,7 @@ const methods = {
   getUnassignedSummary,
   getCurrentGroups,
   getProjectSummary,
+  listOrganizationTemplates,
   listProjectTeams,
   getWorkspaceVariableData,
   getDeletePreflight,
