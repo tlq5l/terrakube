@@ -222,6 +222,23 @@ describe("BulkWorkspaceBar", () => {
     expect(screen.getByRole("button", { name: "Lock" })).toBeInTheDocument();
   });
 
+  it("asks before locking the selection, and locks only once that is confirmed", async () => {
+    patch.mockResolvedValue({});
+    const onDone = jest.fn();
+    renderBar([item("w1"), item("w2")], onDone);
+
+    fireEvent.click(screen.getByRole("button", { name: "Lock" }));
+
+    expect(await screen.findByText("Lock 2 workspaces?")).toBeInTheDocument();
+    expect(patch).not.toHaveBeenCalled();
+
+    const confirm = screen.getAllByRole("button", { name: "Lock" }).find((button) => button.closest(".ant-popover"));
+    fireEvent.click(confirm!);
+
+    await waitFor(() => expect(onDone).toHaveBeenCalled());
+    expect(patch).toHaveBeenCalledTimes(2);
+  });
+
   it("moves the selection to another project, shows the impact, and never offers the current project", async () => {
     assign.mockResolvedValue(undefined);
     const onDone = jest.fn();
