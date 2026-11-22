@@ -37,7 +37,7 @@ export default function ProjectDelivery({ orgid, projectId }: { orgid: string; p
 
   const delivery = state?.delivery;
   return (
-    <Card className="overview-card" aria-label="Delivery">
+    <Card className="overview-card" role="region" aria-label="Delivery">
       <h3 className="overview-card-title">{`Delivery, last ${DAYS} days`}</h3>
       {state === null && <Skeleton active paragraph={{ rows: 1 }} />}
       {state?.failed && <Typography.Text type="secondary">Not available right now.</Typography.Text>}

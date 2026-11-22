@@ -172,7 +172,7 @@ export default function OrgOverviewPage() {
           </div>
 
           <div className="overview-columns">
-            <Card className="overview-card" aria-label="Needs you">
+            <Card className="overview-card" role="region" aria-label="Needs you">
               <div className="overview-card-head">
                 <h3 className="overview-card-title">Needs you</h3>
                 <Link to={`/inbox?org=${orgId}`}>Open inbox</Link>
@@ -219,7 +219,7 @@ export default function OrgOverviewPage() {
               )}
             </Card>
 
-            <Card className="overview-card" aria-label="Recent runs">
+            <Card className="overview-card" role="region" aria-label="Recent runs">
               <div className="overview-card-head">
                 <h3 className="overview-card-title">Recent runs</h3>
               </div>
@@ -246,7 +246,7 @@ export default function OrgOverviewPage() {
             </Card>
           </div>
 
-          <Card className="overview-card" aria-label="Projects">
+          <Card className="overview-card" role="region" aria-label="Projects">
             <div className="overview-card-head">
               <h3 className="overview-card-title">
                 Projects
