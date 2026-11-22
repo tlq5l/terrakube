@@ -274,14 +274,14 @@ export default function ProjectOverview({ orgid, summary, loading, failed = fals
               </dd>
             </div>
             <div>
-              <dt>Opens on</dt>
+              <dt>Projects open on</dt>
               <dd>
                 <Select
                   size="small"
-                  aria-label="Default project tab"
+                  aria-label="Tab every project opens on in this browser"
                   value={landing}
                   options={[
-                    { value: "default", label: "Project default" },
+                    { value: "default", label: "As set by the project or organization" },
                     ...Object.entries(PROJECT_TAB_LABELS).map(([value, label]) => ({ value, label })),
                   ]}
                   onChange={(value: ProjectTab | "default") => {
